@@ -1,0 +1,600 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <!-- Neutral title so link preview stays a complete surprise -->
+  <title>Dev Preview v1.0</title>
+  <style>
+    @import url('https://googleapis.com');
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      font-family: 'Poppins', sans-serif;
+      min-height: 100vh;
+      background: linear-gradient(135deg, #ffdde1 0%, #f8a5c2 50%, #f78fb3 100%);
+      color: #4a1525;
+      overflow-x: hidden;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      padding: 18px;
+      position: relative;
+    }
+
+    #particleCanvas {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      z-index: 1;
+    }
+
+    .card {
+      position: relative;
+      z-index: 2;
+      width: 100%;
+      max-width: 395px;
+      background: rgba(255, 255, 255, 0.84);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+      border: 2px solid rgba(255, 255, 255, 0.95);
+      border-radius: 30px;
+      padding: 28px 20px;
+      text-align: center;
+      box-shadow: 0 20px 48px rgba(194, 24, 91, 0.22);
+      animation: popIn 0.45s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    @keyframes popIn {
+      from { opacity: 0; transform: scale(0.94) translateY(14px); }
+      to { opacity: 1; transform: scale(1) translateY(0); }
+    }
+
+    .hidden {
+      display: none !important;
+    }
+
+    .badge {
+      display: inline-block;
+      background: linear-gradient(135deg, #ff6b9d, #e84393);
+      color: #fff;
+      font-size: 0.72rem;
+      font-weight: 600;
+      padding: 5px 14px;
+      border-radius: 50px;
+      letter-spacing: 0.8px;
+      margin-bottom: 12px;
+      box-shadow: 0 4px 12px rgba(232, 67, 147, 0.3);
+    }
+
+    h1 {
+      font-family: 'Dancing Script', cursive;
+      font-size: 2.55rem;
+      color: #c2185b;
+      margin-bottom: 8px;
+      line-height: 1.15;
+    }
+
+    p.subtitle {
+      font-size: 0.88rem;
+      color: #6d283e;
+      margin-bottom: 18px;
+      line-height: 1.5;
+    }
+
+    .gift-emoji {
+      font-size: 4.8rem;
+      display: inline-block;
+      animation: bounce 1.8s infinite;
+      margin: 8px 0 18px;
+      cursor: pointer;
+    }
+
+    @keyframes bounce {
+      0%, 100% { transform: translateY(0) scale(1); }
+      50% { transform: translateY(-12px) scale(1.06); }
+    }
+
+    .btn {
+      width: 100%;
+      padding: 15px 18px;
+      border: none;
+      border-radius: 16px;
+      background: linear-gradient(135deg, #ff5e95, #d81b60);
+      color: white;
+      font-size: 0.98rem;
+      font-weight: 600;
+      cursor: pointer;
+      box-shadow: 0 8px 20px rgba(216, 27, 96, 0.32);
+      transition: transform 0.2s ease;
+      margin-top: 12px;
+    }
+
+    .btn:active {
+      transform: scale(0.96);
+    }
+
+    .cake-box {
+      margin: 18px auto;
+      position: relative;
+      width: 170px;
+      height: 150px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: flex-end;
+      cursor: pointer;
+    }
+
+    .candle {
+      width: 14px;
+      height: 42px;
+      background: repeating-linear-gradient(45deg, #fff, #fff 5px, #ff80ab 5px, #ff80ab 10px);
+      border-radius: 4px;
+      position: relative;
+      z-index: 2;
+    }
+
+    .flame {
+      width: 18px;
+      height: 26px;
+      background: radial-gradient(circle at 50% 70%, #fff176, #ff9800 65%, #ff5722);
+      border-radius: 50% 50% 50% 50% / 60% 60% 40% 40%;
+      position: absolute;
+      top: -28px;
+      left: -2px;
+      box-shadow: 0 0 18px #ff9800, 0 0 30px #ffeb3b;
+      animation: flicker 0.6s infinite alternate;
+      transition: opacity 0.4s ease, transform 0.4s ease;
+    }
+
+    .flame.out {
+      opacity: 0;
+      transform: scale(0.1) translateY(-10px);
+    }
+
+    @keyframes flicker {
+      0% { transform: scale(1) rotate(-2deg); }
+      100% { transform: scale(1.08) rotate(2deg); }
+    }
+
+    .cake-top {
+      width: 140px;
+      height: 36px;
+      background: #ff80ab;
+      border-radius: 16px 16px 6px 6px;
+      border-bottom: 5px solid #fff;
+    }
+
+    .cake-bottom {
+      width: 165px;
+      height: 46px;
+      background: #f06292;
+      border-radius: 10px 10px 18px 18px;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      color: #fff;
+      font-weight: 700;
+      font-size: 0.78rem;
+      letter-spacing: 0.8px;
+    }
+
+    .wish-input {
+      width: 100%;
+      padding: 13px 15px;
+      border-radius: 16px;
+      border: 2px solid #ff9ebb;
+      background: rgba(255, 255, 255, 0.95);
+      font-family: 'Poppins', sans-serif;
+      font-size: 0.9rem;
+      color: #4a1525;
+      outline: none;
+      text-align: center;
+      margin-bottom: 6px;
+      transition: border-color 0.25s ease;
+    }
+
+    .wish-input:focus {
+      border-color: #d81b60;
+    }
+
+    .error-msg {
+      font-size: 0.78rem;
+      color: #d81b60;
+      font-weight: 600;
+      min-height: 18px;
+      margin-bottom: 8px;
+    }
+
+    .chip-row {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 6px;
+      margin-bottom: 8px;
+    }
+
+    .chip {
+      background: #fff0f5;
+      border: 1px solid #ff9ebb;
+      border-radius: 50px;
+      padding: 5px 11px;
+      font-size: 0.74rem;
+      color: #ad1457;
+      font-weight: 500;
+      cursor: pointer;
+    }
+
+    .chip:active {
+      background: #ffc1d6;
+    }
+
+    .flying-wish-capsule {
+      display: inline-block;
+      background: linear-gradient(135deg, #fff0f6, #ffc1d6);
+      border: 2px solid #ff5e95;
+      color: #ad1457;
+      font-weight: 600;
+      font-size: 0.9rem;
+      padding: 12px 18px;
+      border-radius: 50px;
+      box-shadow: 0 0 25px rgba(255, 94, 149, 0.6);
+      margin: 15px auto;
+      animation: flyToStars 2.1s cubic-bezier(0.25, 1, 0.5, 1) forwards;
+    }
+
+    @keyframes flyToStars {
+      0% { opacity: 1; transform: translateY(0) scale(1); }
+      40% { opacity: 1; transform: translateY(-25px) scale(1.08); box-shadow: 0 0 35px #ffeb3b, 0 0 50px #ff5e95; }
+      100% { opacity: 0; transform: translateY(-220px) scale(0.3); }
+    }
+
+    .wish-locked-banner {
+      background: linear-gradient(135deg, #fff0f5, #ffe3ec);
+      border: 1.5px solid #ff80ab;
+      border-radius: 18px;
+      padding: 15px;
+      margin-top: 8px;
+      color: #ad1457;
+      font-weight: 600;
+      font-size: 0.88rem;
+      line-height: 1.5;
+      animation: popIn 0.5s ease;
+    }
+
+    .letter-box {
+      background: rgba(255, 255, 255, 0.92);
+      border-radius: 20px;
+      padding: 16px;
+      text-align: left;
+      font-size: 0.88rem;
+      line-height: 1.65;
+      color: #4a1525;
+      border: 1.5px dashed #ff80ab;
+      margin: 12px 0;
+      min-height: 145px;
+    }
+
+    .signature {
+      margin-top: 10px;
+      font-weight: 600;
+      color: #c2185b;
+      text-align: right;
+    }
+
+    .wish-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 9px;
+      margin-top: 12px;
+    }
+
+    .wish-pill {
+      background: #fff0f5;
+      border: 1.5px solid #ff9ebb;
+      border-radius: 14px;
+      padding: 11px 8px;
+      font-size: 0.78rem;
+      font-weight: 600;
+      color: #ad1457;
+      cursor: pointer;
+    }
+
+    .wish-pill:active {
+      transform: scale(0.95);
+      background: #ffc1d6;
+    }
+
+    .toast-note {
+      margin-top: 10px;
+      font-size: 0.8rem;
+      font-weight: 600;
+      color: #c2185b;
+      min-height: 20px;
+    }
+  </style>
+</head>
+<body>
+
+  <canvas id="particleCanvas"></canvas>
+
+  <!-- SCREEN 1: GIFT BOX UNLOCK -->
+  <div class="card" id="screen1">
+    <span class="badge">DECEMBER 30 EDITION ❄️✨</span>
+    <div class="gift-emoji" onclick="goToScreen2()">🎁</div>
+    <h1>Hey Yana ✨</h1>
+    <p class="subtitle">I built a tiny birthday surprise just for you. Tap below to unlock your card!</p>
+    <button class="btn" onclick="goToScreen2()">Tap to Open Surprise ✨</button>
+  </div>
+
+  <!-- SCREEN 2: 16TH BIRTHDAY CAKE & CANDLE -->
+  <div class="card hidden" id="screen2">
+    <span class="badge">STEP 1 OF 2 • 16TH BIRTHDAY 🎂</span>
+    <h1>Blow the Candle! ✨</h1>
+    <p class="subtitle" id="candleHint">Tap the glowing flame to blow it out & play your tune 🎶</p>
+
+    <div class="cake-box" onclick="blowCandle()">
+      <div class="candle">
+        <div class="flame" id="flame"></div>
+      </div>
+      <div class="cake-top"></div>
+      <div class="cake-bottom">16TH BIRTHDAY 🎂</div>
+    </div>
+
+    <button class="btn hidden" id="toWishBtn" onclick="goToScreen3()">Next: Make Your Wish 🌠</button>
+  </div>
+
+  <!-- SCREEN 3: SMART WISH VALIDATION + FLYING STAR -->
+  <div class="card hidden" id="screen3">
+    <span class="badge">STEP 2 OF 2 • MAKE A WISH 🌠</span>
+    <h1>Lock Your 2027 Wish ✨</h1>
+    <p class="subtitle" id="wishSub">Write a real wish (in English or Tagalog!) & send it to the stars!</p>
+
+    <div id="wishForm">
+      <input type="text" id="wishInput" class="wish-input" placeholder="e.g. Good health and happiness... ✨" maxlength="90" />
+      <div class="error-msg" id="wishError"></div>
+      <div class="chip-row">
+        <span class="chip" onclick="fillWish('Good health & endless happiness 🌸')">Health & Happiness 🌸</span>
+        <span class="chip" onclick="fillWish('Best 2027 & achieved dreams ✨')">Best 2027 ✨</span>
+        <span class="chip" onclick="fillWish('More blessings & good food 🎉')">More Blessings 🎉</span>
+      </div>
+      <button class="btn" onclick="lockWish()">Send Wish to the Stars 🌠</button>
+    </div>
+
+    <div id="flyingArea" class="hidden"></div>
+
+    <div id="wishSuccess" class="wish-locked-banner hidden">
+      ✨ Wish Locked in the Stars for 2027! ✨<br/>
+      <span style="font-weight:400; font-size:0.82rem;">May everything you wished for come true this year 🌟</span>
+    </div>
+
+    <button class="btn hidden" id="toLetterBtn" onclick="goToScreen4()">Read Your Birthday Letter 💌</button>
+  </div>
+
+  <!-- SCREEN 4: TYPEWRITER LETTER -->
+  <div class="card hidden" id="screen4">
+    <span class="badge">HAPPY 16TH BIRTHDAY 🎂</span>
+    <h1>Happy 16th Birthday, Yana!</h1>
+
+    <div class="letter-box">
+      <div id="typedText"></div>
+      <div class="signature hidden" id="sigText">— Vedant ✨</div>
+    </div>
+
+    <div class="wish-grid">
+      <div class="wish-pill" onclick="pillTap('Keep shining & smiling always ✨')">1. Keep Smiling ✨</div>
+      <div class="wish-pill" onclick="pillTap('2027 is going to be your best year 🌟')">2. Best 2027 Ahead 🌟</div>
+      <div class="wish-pill" onclick="pillTap('Stay healthy, happy & stress-free 🌸')">3. Stay Healthy 🌸</div>
+      <div class="wish-pill" onclick="pillTap('Have the best birthday celebration 🎉')">4. Celebrate Big 🎉</div>
+    </div>
+    <div class="toast-note" id="toastNote"></div>
+  </div>
+
+  <script>
+    const canvas = document.getElementById('particleCanvas');
+    const ctx = canvas.getContext('2d');
+    let width = canvas.width = window.innerWidth;
+    let height = canvas.height = window.innerHeight;
+
+    window.addEventListener('resize', () => {
+      width = canvas.width = window.innerWidth;
+      height = canvas.height = window.innerHeight;
+    });
+
+    const symbols = ['❄️', '🌟', '✨', '🌸'];
+    const particles = Array.from({ length: 34 }, () => ({
+      x: Math.random() * width,
+      y: Math.random() * height,
+      size: 12 + Math.random() * 14,
+      speedY: 0.8 + Math.random() * 1.5,
+      speedX: (Math.random() - 0.5) * 0.8,
+      symbol: symbols[Math.floor(Math.random() * symbols.length)]
+    }));
+
+    function animateParticles() {
+      ctx.clearRect(0, 0, width, height);
+      particles.forEach(p => {
+        ctx.font = `${p.size}px serif`;
+        ctx.fillText(p.symbol, p.x, p.y);
+        p.y += p.speedY;
+        p.x += p.speedX;
+        if (p.y > height + 20) {
+          p.y = -20;
+          p.x = Math.random() * width;
+        }
+      });
+      requestAnimationFrame(animateParticles);
+    }
+    animateParticles();
+
+    function burstSparkles(customSymbol = '✨') {
+      for (let i = 0; i < 16; i++) {
+        particles.push({
+          x: width / 2 + (Math.random() - 0.5) * 140,
+          y: height / 2,
+          size: 18 + Math.random() * 14,
+          speedY: -2.2 - Math.random() * 2.5,
+          speedX: (Math.random() - 0.5) * 4.5,
+          symbol: customSymbol
+        });
+      }
+      setTimeout(() => {
+        if (particles.length > 34) particles.splice(34, 16);
+      }, 2200);
+    }
+
+    function playBirthdayTune() {
+      try {
+        const AudioCtx = window.AudioContext || window.webkitAudioContext;
+        const audioCtx = new AudioCtx();
+        const notes = [
+          [261.63, 0.35], [261.63, 0.35], [293.66, 0.65], [261.63, 0.65], [349.23, 0.65], [329.63, 1.1],
+          [261.63, 0.35], [261.63, 0.35], [293.66, 0.65], [261.63, 0.65], [392.00, 0.65], [349.23, 1.1],
+          [261.63, 0.35], [261.63, 0.35], [523.25, 0.65], [440.00, 0.65], [349.23, 0.65], [329.63, 0.65], [293.66, 1.0],
+          [466.16, 0.35], [466.16, 0.35], [440.00, 0.65], [349.23, 0.65], [392.00, 0.65], [349.23, 1.2]
+        ];
+        let time = audioCtx.currentTime + 0.1;
+        notes.forEach(([freq, dur]) => {
+          const osc1 = audioCtx.createOscillator();
+          const osc2 = audioCtx.createOscillator();
+          const gain = audioCtx.createGain();
+          osc1.type = 'triangle';
+          osc2.type = 'sine';
+          osc1.frequency.setValueAtTime(freq, time);
+          osc2.frequency.setValueAtTime(freq * 2, time);
+
+          gain.gain.setValueAtTime(0.001, time);
+          gain.gain.linearRampToValueAtTime(0.16, time + 0.04);
+          gain.gain.exponentialRampToValueAtTime(0.001, time + dur);
+
+          osc1.connect(gain);
+          osc2.connect(gain);
+          gain.connect(audioCtx.destination);
+
+          osc1.start(time);
+          osc2.start(time);
+          osc1.stop(time + dur);
+          osc2.stop(time + dur);
+          time += dur * 0.95;
+        });
+      } catch (e) {}
+    }
+
+    let candleBlown = false;
+
+    function goToScreen2() {
+      document.getElementById('screen1').classList.add('hidden');
+      document.getElementById('screen2').classList.remove('hidden');
+      burstSparkles();
+    }
+
+    function blowCandle() {
+      if (candleBlown) return;
+      candleBlown = true;
+      document.getElementById('flame').classList.add('out');
+      document.getElementById('candleHint').innerText = "Yay! Candle blown! 🎉 Enjoy your birthday melody...";
+      playBirthdayTune();
+      burstSparkles('🎉');
+      setTimeout(() => {
+        document.getElementById('toWishBtn').classList.remove('hidden');
+      }, 1200);
+    }
+
+    function goToScreen3() {
+      document.getElementById('screen2').classList.add('hidden');
+      document.getElementById('screen3').classList.remove('hidden');
+      burstSparkles('🌠');
+    }
+
+    function fillWish(text) {
+      document.getElementById('wishInput').value = text;
+      document.getElementById('wishError').innerText = '';
+    }
+
+    function isMeaningfulWish(text) {
+      const clean = text.toLowerCase().replace(/[^a-z\s]/g, '').trim();
+      const rawWords = clean.split(/\s+/).filter(w => w.length > 0);
+      if (clean.length < 6 || rawWords.length < 2) return false;
+
+      const words = rawWords.map(w => w.replace(/(.)\1{2,}/g, '$1$1'));
+      const joined = words.join('');
+
+      if (/^(.)\1+$/.test(joined)) return false;
+      if (/(asdf|qwer|zxcv|hjkl|uiop|fghj|dfgh|cvbn|rtyu|vbnm)/.test(joined)) return false;
+      if (/(qx|qz|jq|jx|vx|vz|bx|fq|gq|hx|kz|pq|qj|vk|wq|xj|xz|zj|zx)/.test(joined)) return false;
+
+      for (const w of words) {
+        if (w.length >= 4) {
+          const vowels = (w.match(/[aeiou]/g) || []).length;
+          if (vowels === 0 || vowels / w.length < 0.2) return false;
+          if (/[^aeiou]{5,}/.test(w)) return false;
+        }
+      }
+      return true;
+    }
+
+    function lockWish() {
+      const inputEl = document.getElementById('wishInput');
+      const errEl = document.getElementById('wishError');
+      const val = inputEl.value.trim();
+
+      if (!isMeaningfulWish(val)) {
+        errEl.innerText = "Please type a real wish (at least 2 words) or tap a suggestion below ✨";
+        return;
+      }
+
+      errEl.innerText = '';
+      document.getElementById('wishForm').classList.add('hidden');
+      document.getElementById('wishSub').innerText = "Sending your wish up to the stars...";
+
+      const flyingArea = document.getElementById('flyingArea');
+      flyingArea.innerHTML = `<div class="flying-wish-capsule">🌠 "${val}" ✨</div>`;
+      flyingArea.classList.remove('hidden');
+      burstSparkles('✨');
+
+      setTimeout(() => {
+        flyingArea.classList.add('hidden');
+        document.getElementById('wishSub').innerText = "Sealed safely for your 16th year!";
+        document.getElementById('wishSuccess').classList.remove('hidden');
+        burstSparkles('🌟');
+        document.getElementById('toLetterBtn').classList.remove('hidden');
+      }, 1900);
+    }
+
+    const message = "Happy 16th Birthday! 🎂✨ Even though we're miles apart, I wanted to build something special just for you today. Stepping into 2027, I hope this new chapter brings you endless smiles, good health, and everything you wish for. You truly deserve all the happiness in the world—have the best birthday ever! 🌟";
+    let idx = 0;
+
+    function goToScreen4() {
+      document.getElementById('screen3').classList.add('hidden');
+      document.getElementById('screen4').classList.remove('hidden');
+      burstSparkles();
+      typeWriter();
+    }
+
+    function typeWriter() {
+      if (idx < message.length) {
+        document.getElementById('typedText').innerHTML += message.charAt(idx);
+        idx++;
+        setTimeout(typeWriter, 32);
+      } else {
+        document.getElementById('sigText').classList.remove('hidden');
+      }
+    }
+
+    function pillTap(note) {
+      document.getElementById('toastNote').innerText = note;
+      burstSparkles('✨');
+    }
+  </script>
+</body>
+</html>
